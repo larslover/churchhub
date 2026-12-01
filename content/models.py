@@ -247,9 +247,7 @@ class ChurchUpdate(models.Model):
         max_length=255
     )
 
-    summary = models.TextField(
-        blank=True
-    )
+  
 
     content = models.TextField(
         blank=True

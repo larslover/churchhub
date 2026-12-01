@@ -170,6 +170,7 @@ def biblebook_detail(request, pk):
         },
     )
 
+
 def home(request):
 
     teachings = (
@@ -182,11 +183,21 @@ def home(request):
         is_active=True
     ).order_by("-id")
 
+    # =========================
+    # WHAT'S HAPPENING THIS MONTH
+    # =========================
+
+    today = timezone.localdate()
+
     church_updates = (
-        ChurchUpdate.objects
-        .filter(is_published=True)
-        .select_related("church")
-        .order_by("-date")
+    ChurchUpdate.objects
+    .filter(
+        is_published=True,
+        date__year=today.year,
+        date__month=today.month,
+    )
+    .select_related("church")
+    .order_by("-date")
     )
 
     # =========================
@@ -194,11 +205,11 @@ def home(request):
     # =========================
 
     todays_devotion = DailyDevotion.objects.filter(
-    is_published=True,
-    devotion_date__lte=timezone.localdate()
+        is_published=True,
+        devotion_date__lte=today
     ).order_by("-devotion_date").first()
 
-    current_year = timezone.now().year
+    current_year = today.year
 
     # =========================
     # CHURCH STATISTICS
@@ -236,8 +247,9 @@ def home(request):
         "latest_teaching": teachings.first(),
         "latest_church": churches.first(),
 
-        # Church updates
-        "latest_updates": church_updates[:3],
+        # What's happening this month
+        "latest_updates": church_updates[:6],
+        "current_month": today,
 
         # Recent items
         "teachings": teachings[:5],

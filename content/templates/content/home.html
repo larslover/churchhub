@@ -241,7 +241,7 @@ Faith in God
 </section>
 
 
-<!-- LATEST CHURCH UPDATES -->
+<!-- WHAT'S HAPPENING THIS MONTH -->
 
 {% if latest_updates %}
 
@@ -249,13 +249,24 @@ Faith in God
 
     <div class="container">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
 
-            <h2 class="h3 fw-bold mb-0">
-                Latest Updates
-            </h2>
+            <div>
+                <span class="text-uppercase small fw-bold text-success">
+                    What happened this month
+                </span>
+
+              
+
+             
+            </div>
+
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 mt-3 mt-md-0">
+                {{ current_month|date:"F Y" }}
+            </span>
 
         </div>
+
 
         <div class="row g-4">
 
@@ -263,7 +274,7 @@ Faith in God
 
             <div class="col-md-4">
 
-                <article class="card h-100 border-0 shadow-sm">
+                <article class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
 
                     {% if update.image %}
 
@@ -273,32 +284,36 @@ Faith in God
                         style="height: 220px; object-fit: cover;"
                         alt="{{ update.title }}"
                     >
-
+                    
                     {% endif %}
+                    <div class="card-body p-4 d-flex flex-column">
 
-                    <div class="card-body p-4">
+                        <div class="small text-success fw-semibold mb-2">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ update.date|date:"F j, Y" }}
+                        </div>
 
-                        <div class="small text-muted mb-2">
+
+                        <h3 class="h5 fw-bold mb-2">
+                            {{ update.title }}
+                        </h3>
+
+
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            {{ update.church.name }},
                             {{ update.church.city }},
                             {{ update.church.country }}
                         </div>
 
-                        <h3 class="h5 fw-bold">
-                            {{ update.title }}
-                        </h3>
 
-                        {% if update.summary %}
+                        {% if update.content %}
 
-                        <p class="text-muted mb-2">
-                            {{ update.summary|truncatewords:25 }}
-                        </p>
-
-                        {% endif %}
-
-                        <div class="small text-muted">
-                            {{ update.date|date:"F j, Y" }}
+                        <div class="text-muted mb-0">
+                            {{ update.content|striptags|truncatewords:30 }}
                         </div>
-
+                        
+                        {% endif %}
                     </div>
 
                 </article>
