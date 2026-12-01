@@ -12,7 +12,7 @@ def submit_visitor_message(request):
 
         if form.is_valid():
             visitor_message = form.save(commit=False)
-            visitor_message.is_approved = False
+            visitor_message.is_approved = True
             visitor_message.save()
 
             messages.success(

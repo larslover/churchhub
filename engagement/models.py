@@ -21,7 +21,7 @@ class VisitorMessage(models.Model):
     )
 
     is_approved = models.BooleanField(
-        default=False
+        default=True
     )
 
     class Meta:
