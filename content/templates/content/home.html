@@ -322,4 +322,151 @@ Faith in God
 
 {% endif %}
 
+<!-- VISITOR MESSAGES -->
+
+<section class="py-5 bg-light">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-9">
+
+                <div class="text-center mb-5">
+
+                    <span class="text-uppercase small fw-bold text-success">
+                        Community
+                    </span>
+
+                    <h2 class="fw-bold mt-2">
+                        Messages from our visitors
+                    </h2>
+
+                    <p class="text-muted">
+                        Share a few words, encouragement, or feedback
+                        with our community.
+                    </p>
+
+                </div>
+
+                <!-- SUCCESS NOTIFICATIONS -->
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success rounded-3">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- LATEST APPROVED MESSAGES -->
+
+                {% for visitor_message in visitor_messages %}
+
+                    <div class="card border-0 shadow-sm rounded-4 mb-3">
+
+                        <div class="card-body p-4">
+
+                            <p class="mb-3 lh-lg">
+                                "{{ visitor_message.message|linebreaksbr }}"
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center">
+
+                                <span class="fw-semibold text-success">
+                                    {{ visitor_message.name|default:"A visitor" }}
+                                </span>
+
+                                <small class="text-muted">
+                                    {{ visitor_message.created_at|date:"F j, Y" }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="text-center text-muted mb-4">
+                        Be the first to leave a message!
+                    </div>
+
+                {% endfor %}
+
+                <!-- LEAVE A MESSAGE FORM -->
+
+                <div class="card border-0 shadow-sm rounded-4 mt-5">
+
+                    <div class="card-body p-4 p-lg-5">
+
+                        <h3 class="h4 fw-bold mb-2">
+                            Leave a message
+                        </h3>
+
+                        <p class="text-muted small mb-4">
+                            We would love to hear from you.
+                            Your message will be reviewed before
+                            appearing publicly.
+                        </p>
+
+                        <form method="post">
+
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Your name
+                                </label>
+
+                                {{ visitor_message_form.name }}
+
+                                {% for error in visitor_message_form.name.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Your message
+                                </label>
+
+                                {{ visitor_message_form.message }}
+
+                                {% for error in visitor_message_form.message.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="btn btn-success px-4 rounded-pill"
+                            >
+                                <i class="bi bi-send me-2"></i>
+                                Submit Message
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 {% endblock %}

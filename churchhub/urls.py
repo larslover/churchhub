@@ -9,6 +9,7 @@ urlpatterns = [
 
     path("content/", include("content.urls")),
     path("", include("content.urls")),
+    path("engagement/", include("engagement.urls")),
 ]
 
 

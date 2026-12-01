@@ -2,7 +2,11 @@ from django.shortcuts import render, get_object_or_404
 from django.db.models import Q, Sum
 from django.utils import timezone
 from .models import DailyDevotion
+from django.contrib import messages
+from django.shortcuts import redirect
 
+from engagement.forms import VisitorMessageForm
+from engagement.models import VisitorMessage
 from .models import (
     Topic,
     Series,
@@ -171,7 +175,28 @@ def biblebook_detail(request, pk):
     )
 
 
+
 def home(request):
+
+    # VISITOR MESSAGE FORM
+    if request.method == "POST":
+        visitor_message_form = VisitorMessageForm(request.POST)
+
+        if visitor_message_form.is_valid():
+            visitor_message = visitor_message_form.save(commit=False)
+            visitor_message.is_approved = False
+            visitor_message.save()
+
+            messages.success(
+                request,
+                "Thank you for your message! "
+                "It will appear after approval."
+            )
+
+            return redirect("home")
+
+    else:
+        visitor_message_form = VisitorMessageForm()
 
     teachings = (
         Teaching.objects
@@ -183,27 +208,21 @@ def home(request):
         is_active=True
     ).order_by("-id")
 
-    # =========================
-    # WHAT'S HAPPENING THIS MONTH
-    # =========================
-
+    # WHAT HAPPENED THIS MONTH
     today = timezone.localdate()
 
     church_updates = (
-    ChurchUpdate.objects
-    .filter(
-        is_published=True,
-        date__year=today.year,
-        date__month=today.month,
-    )
-    .select_related("church")
-    .order_by("-date")
+        ChurchUpdate.objects
+        .filter(
+            is_published=True,
+            date__year=today.year,
+            date__month=today.month,
+        )
+        .select_related("church")
+        .order_by("-date")
     )
 
-    # =========================
     # DAILY DEVOTION
-    # =========================
-
     todays_devotion = DailyDevotion.objects.filter(
         is_published=True,
         devotion_date__lte=today
@@ -211,10 +230,7 @@ def home(request):
 
     current_year = today.year
 
-    # =========================
     # CHURCH STATISTICS
-    # =========================
-
     churches_count = churches.count()
 
     countries_count = churches.values(
@@ -238,6 +254,11 @@ def home(request):
         total=Sum("number_baptized")
     )["total"] or 0
 
+    # APPROVED VISITOR MESSAGES
+    visitor_messages = VisitorMessage.objects.filter(
+        is_approved=True
+    ).order_by("-created_at")[:5]
+
     context = {
 
         # Daily devotion
@@ -247,13 +268,17 @@ def home(request):
         "latest_teaching": teachings.first(),
         "latest_church": churches.first(),
 
-        # What's happening this month
+        # Monthly updates
         "latest_updates": church_updates[:6],
         "current_month": today,
 
         # Recent items
         "teachings": teachings[:5],
         "churches": churches[:5],
+
+        # Visitor engagement
+        "visitor_messages": visitor_messages,
+        "visitor_message_form": visitor_message_form,
 
         # Lists
         "topics": Topic.objects.all(),
