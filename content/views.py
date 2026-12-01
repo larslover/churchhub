@@ -184,13 +184,12 @@ def home(request):
 
         if visitor_message_form.is_valid():
             visitor_message = visitor_message_form.save(commit=False)
-            visitor_message.is_approved = False
+            visitor_message.is_approved = True
             visitor_message.save()
 
             messages.success(
                 request,
-                "Thank you for your message! "
-                "It will appear after approval."
+                "Thank you for sharing your message!"
             )
 
             return redirect("home")
@@ -254,7 +253,7 @@ def home(request):
         total=Sum("number_baptized")
     )["total"] or 0
 
-    # APPROVED VISITOR MESSAGES
+    # LATEST APPROVED VISITOR MESSAGES
     visitor_messages = VisitorMessage.objects.filter(
         is_approved=True
     ).order_by("-created_at")[:5]
